@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="container mt-5">
+
+    <h1 class="mb-4">Shopping Cart</h1>
+    <table class="table table-bordered">
+        <tr class="table-primary">
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Action</th>
+        </tr>
+        {% for item in cart %}
+        <tr data-id="{{ item.id }}">
+            <td>{{ item.name }}</td>
+            <td>
+                <input type="number" class="form-control quantity-input" value="{{ item.quantity }}" min="1" data-id="{{ item.id }}">
+            </td>
+            <td class="item-price">${{ item.price|floatformat:2 }}</td>
+            <td>
+                {% if item.id %}
+                    <button class="btn btn-danger remove-item" data-id="{{ item.id }}">Remove</button>
+                {% else %}
+                    <span class="text-danger">Error: Product ID missing</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="text-center">Your cart is empty.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>Total: $<span id="total-price">{{ total_price|floatformat:2 }}</span></h3>
+
+    <script>
+        $(document).ready(function () {
+            // Update Quantity
+            $(".quantity-input").on("change", function () {
+                var itemId = $(this).data("id");
+                var newQuantity = parseInt($(this).val());
+
+                // Prevent invalid quantity inputs
+                if (isNaN(newQuantity) || newQuantity < 1) {
+                    alert("Quantity must be at least 1.");
+                    $(this).val(1);
+                    return;
+                }
+
+                $.ajax({
+                    url: "{% url 'update_cart' %}",
+                    type: "POST",
+                    data: {
+                        'id': itemId,
+                        'quantity': newQuantity,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        console.log("Updated Total Price:", response.total_price);
+
+                        // Update total price
+                        $("#total-price").text("$" + response.total_price.toFixed(2));
+
+                        // Update the individual item price dynamically
+                        $("tr[data-id='" + itemId + "']").find(".item-price").text("$" + response.item_price.toFixed(2));
+                    }
+                });
+            });
+
+            // Remove Item
+            $(".remove-item").on("click", function (event) {
+                event.preventDefault();
+                var itemId = $(this).data("id");
+
+                $.ajax({
+                    url: `/recommendations/cart/remove/${itemId}/`,
+                    type: "POST",
+                    data: {
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        // Remove item row from table
+                        $("tr[data-id='" + itemId + "']").remove();
+
+                        // Update total price after removing an item
+                        $("#total-price").text("$" + response.total_price.toFixed(2));
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

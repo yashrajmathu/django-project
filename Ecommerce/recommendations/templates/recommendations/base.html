@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}My Shop{% endblock %}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background-color: #f9f9f9;
+        }
+        header, footer {
+            padding: 10px;
+            background-color: #333;
+            color: white;
+            text-align: center;
+        }
+        main {
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+        }
+        a {
+            text-decoration: none;
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🛍️ My Django Shop</h1>
+    </header>
+
+    <main>
+        {% block content %}
+        <!-- Page-specific content goes here -->
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 My Django Shop</p>
+        <p><a href="{% url 'chatbot' %}">💬 Help Chatbot</a></p>
+    </footer>
+
+    <!-- Floating chatbot button -->
+    <!--
+    <a href="{% url 'chatbot' %}" style="position: fixed; bottom: 20px; right: 20px; background-color: #007bff; color: white; padding: 12px 18px; border-radius: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); font-size: 16px;">💬 Help Chatbot</a>
+    -->
+</body>
+</html>

@@ -1,0 +1,33 @@
+{% extends "recommendations/base.html" %}
+
+{% block title %}Order Success{% endblock %}
+
+{% block content %}
+    <h2>🎉 Order Successful!</h2>
+    <p>Thank you for your purchase. Your order has been placed successfully.</p>
+    <p><strong>Order ID:</strong> {{ order.id }}</p>
+    <p><strong>Status:</strong> {{ order.status }}</p>
+    <a href="{% url 'product_list' %}">🛒 Continue Shopping</a>
+
+    <hr>
+    <h3>We value your feedback!</h3>
+
+    <!-- ✅ Form starts here -->
+    <form method="post" action="{% url 'submit_feedback' %}">
+        {% csrf_token %}
+        <label for="rating">Rate your experience:</label><br>
+        <select name="rating" required>
+            <option value="">--Select--</option>
+            <option value="5">⭐️⭐️⭐️⭐️⭐️ Excellent</option>
+            <option value="4">⭐️⭐️⭐️⭐️ Good</option>
+            <option value="3">⭐️⭐️⭐️ Average</option>
+            <option value="2">⭐️⭐️ Poor</option>
+            <option value="1">⭐️ Very Poor</option>
+        </select><br><br>
+
+        <label for="comment">Comments (optional):</label><br>
+        <textarea name="comment" rows="4" cols="50" placeholder="Tell us how we did..."></textarea><br><br>
+
+        <button type="submit">Submit Feedback</button>
+    </form>
+{% endblock %}

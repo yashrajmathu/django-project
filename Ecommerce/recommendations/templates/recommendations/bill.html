@@ -1,0 +1,15 @@
+<!-- bill.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Bill</title>
+</head>
+<body>
+    <h1>Order Bill</h1>
+    <p><strong>Order ID:</strong> {{ order.id }}</p>
+    <p><strong>Product:</strong> {{ order.product.name }}</p>
+    <p><strong>Quantity:</strong> {{ order.quantity }}</p>
+    <p><strong>Total Price:</strong> ₹{{ order.total_price }}</p>
+    <p><strong>Status:</strong> {{ order.status }}</p>
+</body>
+</html>

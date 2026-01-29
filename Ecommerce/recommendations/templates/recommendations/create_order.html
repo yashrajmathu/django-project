@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Order</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #f1f1f1; 
+            padding: 40px; 
+        }
+        .form-container { 
+            background: white; 
+            max-width: 500px; 
+            margin: 0 auto; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.1); 
+        }
+        h2 { 
+            text-align: center; 
+            color: #333; 
+        }
+        label { 
+            display: block; 
+            margin-top: 20px; 
+            font-weight: bold; 
+            color: #555; 
+        }
+        select, input[type="number"], input[type="text"] { 
+            width: 100%; 
+            padding: 10px; 
+            margin-top: 6px; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+        }
+        button { 
+            margin-top: 25px; 
+            padding: 12px 20px; 
+            width: 100%; 
+            background-color: #0d6efd; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            font-size: 16px; 
+            cursor: pointer; 
+        }
+        button:hover { 
+            background-color: #0b5ed7; 
+        }
+        .errorlist { 
+            color: red; 
+            list-style: none; 
+            margin-top: 5px;
+            padding-left: 0;
+        }
+        p#amount-display {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #222;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h2>🛒 Place Your Order</h2>
+    
+        <form method="POST" action="{% url 'create_order' %}">
+            {% csrf_token %}
+            
+            {{ form.non_field_errors }}
+    
+            <label for="{{ form.product.id_for_label }}">Select Product:</label>
+            {{ form.product }}
+            {{ form.product.errors }}
+    
+            <label for="{{ form.quantity.id_for_label }}">Quantity:</label>
+            {{ form.quantity }}
+            {{ form.quantity.errors }}
+    
+            <label for="{{ form.payment_method.id_for_label }}">Payment Method:</label>
+            {{ form.payment_method }}
+            {{ form.payment_method.errors }}
+    
+            <p id="amount-display"><strong>Total Amount:</strong> ₹<span id="totalAmount">0</span></p>
+    
+            <button type="submit">Place Order</button>
+        </form>
+    </div>
+    
+<!-- JavaScript for dynamic total calculation -->
+<script>
+    const productSelect = document.getElementById("id_product");
+    const quantityInput = document.getElementById("id_quantity");
+    const totalAmountSpan = document.getElementById("totalAmount");
+
+    // Product prices dictionary from backend
+    const productPrices = {
+        {% for product in products %}
+            "{{ product.id }}": {{ product.price }},
+        {% endfor %}
+    };
+
+    function updateTotal() {
+        const productId = productSelect.value;
+        const quantity = parseInt(quantityInput.value) || 0;
+        const price = productPrices[productId] || 0;
+        const total = price * quantity;
+
+        totalAmountSpan.textContent = total.toLocaleString('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 2
+        }).replace("₹", "").trim();
+    }
+
+    productSelect.addEventListener("change", updateTotal);
+    quantityInput.addEventListener("input", updateTotal);
+
+    updateTotal(); // Initial calculation
+</script>
+
+</body>
+</html>

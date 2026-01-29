@@ -1,0 +1,52 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Detail</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <a href="{% url 'my_orders' %}">Back to My Orders</a>
+
+        <div class="card shadow p-4">
+            <h2 class="mb-4">Order Details</h2>
+
+            <p><strong>Order ID:</strong> {{ order.id }}</p>
+            <p><strong>Date:</strong> {{ order.date|date:"F j, Y, g:i a" }}</p>
+            <p><strong>Total:</strong> ₹{{ order.total_price }}</p>
+            <p><strong>Shipping Address:</strong> {{ order.shipping_address }}</p>
+            <p><strong>Customer:</strong> {{ order.customer.username }}</p>
+            <p><strong>Status:</strong> {{ order.status }}</p>
+
+            <hr>
+
+            <h4 class="mt-4">Items</h4>
+            {% if order.items.all %}
+                <ul class="list-group mb-4">
+                    {% for item in order.items.all %}
+                        <li class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" width="100" class="mr-3">
+                                <div>
+                                    <strong>Product:</strong> {{ item.product.name }}<br>
+                                    <strong>Quantity:</strong> {{ item.quantity }}<br>
+                                    <strong>Price per item:</strong> ₹{{ item.price }}<br>
+                                    <strong>Total:</strong> ₹{{ item.price|floatformat:2 }} × {{ item.quantity }} = ₹{{ item.price|floatformat:2|add:"0"|floatformat:2|add:item.quantity|floatformat:2 }}<br>
+                                    <strong>Status:</strong> {{ item.status }}<br>
+                                    <strong>Payment Method:</strong> {{ item.payment_method }}<br>
+                                    <strong>Ordered On:</strong> {{ item.created_at|date:"F j, Y, g:i a" }}
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No items found in this order.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
